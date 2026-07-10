@@ -1,0 +1,1411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synergy Squad · Placement Readiness Assessment System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#16213A;
+  --ink-soft:#3A4A6B;
+  --parchment:#F6F3EC;
+  --paper:#FFFFFF;
+  --paper-line:#DAD3C2;
+  --confidence:#2E6E4E;
+  --confidence-bg:#E4EFE7;
+  --caution:#C1801F;
+  --caution-bg:#F6EAD6;
+  --risk:#A93F35;
+  --risk-bg:#F3E2DF;
+  --ledger:#6B4226;
+  --gold:#B08B3F;
+  --font-display:'Source Serif 4', Georgia, serif;
+  --font-body:'IBM Plex Sans', -apple-system, sans-serif;
+  --font-mono:'IBM Plex Mono', monospace;
+  --radius:10px;
+  --shadow-card: 0 1px 2px rgba(22,33,58,0.06), 0 6px 20px rgba(22,33,58,0.06);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family:var(--font-body);
+  background:var(--parchment);
+  color:var(--ink);
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+#app{min-height:100vh;padding-bottom:60px;}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  background:var(--ink);
+  color:#F1EEE4;
+  padding:14px 28px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;
+  box-shadow:0 2px 10px rgba(0,0,0,0.15);
+}
+.brand{display:flex;align-items:center;gap:12px;}
+.brand .seal{
+  width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:700;font-size:15px;color:var(--gold);
+  flex-shrink:0;
+}
+.brand-text{display:flex;flex-direction:column;line-height:1.15;}
+.brand-text .name{font-family:var(--font-display);font-size:17px;font-weight:600;letter-spacing:0.2px;}
+.brand-text .tag{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#B9C0D4;}
+.role-switch{display:flex;align-items:center;gap:10px;}
+.role-switch label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#B9C0D4;}
+.role-switch select{
+  background:#212F52;color:#F1EEE4;border:1px solid #3A4A6B;border-radius:6px;
+  padding:6px 10px;font-family:var(--font-body);font-size:13px;
+}
+.tabs{display:flex;gap:4px;}
+.tab-btn{
+  background:transparent;border:none;color:#C7CCDD;padding:7px 14px;border-radius:6px;
+  font-family:var(--font-body);font-size:13.5px;cursor:pointer;transition:.15s;
+}
+.tab-btn:hover{color:#fff;background:rgba(255,255,255,0.06);}
+.tab-btn.active{background:#F1EEE4;color:var(--ink);font-weight:600;}
+
+/* ---------- Layout ---------- */
+.container{max-width:1080px;margin:0 auto;padding:32px 28px;}
+.container.narrow{max-width:760px;}
+
+h1.page-title{font-family:var(--font-display);font-size:28px;margin:0 0 4px;color:var(--ink);}
+p.page-sub{color:var(--ink-soft);margin:0 0 26px;font-size:14.5px;}
+
+.card{
+  background:var(--paper);
+  border:1px solid var(--paper-line);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow-card);
+  padding:26px 28px;
+  margin-bottom:22px;
+}
+.card h2{font-family:var(--font-display);font-size:19px;margin:0 0 4px;color:var(--ink);}
+.card .card-sub{color:var(--ink-soft);font-size:13.5px;margin:0 0 18px;}
+
+/* ---------- Form ---------- */
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;}
+.grid.g3{grid-template-columns:repeat(3,1fr);}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field.span2{grid-column:span 2;}
+.field label{font-size:12.5px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:0.4px;}
+.field .req{color:var(--risk);}
+.field input, .field select, .field textarea{
+  font-family:var(--font-body);font-size:14.5px;
+  padding:9px 11px;border:1px solid #CBC3AE;border-radius:7px;background:#FCFBF8;color:var(--ink);
+  outline:none;transition:.15s;
+}
+.field input:focus, .field select:focus, .field textarea:focus{
+  border-color:var(--ledger);box-shadow:0 0 0 3px rgba(107,66,38,0.12);background:#fff;
+}
+.field .err{color:var(--risk);font-size:12px;min-height:14px;}
+.field input.invalid, .field select.invalid{border-color:var(--risk);}
+.helptext{font-size:12px;color:#8C8570;}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font-family:var(--font-body);font-weight:600;font-size:14px;
+  padding:10px 18px;border-radius:7px;border:1.5px solid transparent;cursor:pointer;
+  transition:.15s; display:inline-flex;align-items:center;gap:8px;
+}
+.btn-primary{background:var(--ink);color:#F6F3EC;}
+.btn-primary:hover{background:#0F1729;}
+.btn-primary:disabled{background:#9AA3B8;cursor:not-allowed;}
+.btn-outline{background:transparent;border-color:var(--paper-line);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ink);}
+.btn-ledger{background:var(--ledger);color:#F6EFE4;}
+.btn-ledger:hover{background:#573319;}
+.btn-danger-outline{background:transparent;border-color:var(--risk);color:var(--risk);}
+.btn-row{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:10px;}
+.btn-row .right{display:flex;gap:10px;}
+
+/* ---------- Progress stepper (ledger tab style) ---------- */
+.stepper-wrap{margin-bottom:22px;}
+.stepper-label{font-size:12.5px;color:var(--ink-soft);margin-bottom:8px;font-weight:600;letter-spacing:.3px;}
+.stepper{display:flex;gap:3px;}
+.step-tab{
+  flex:1;height:8px;border-radius:4px;background:#E4DDCB;position:relative;
+}
+.step-tab.done{background:var(--ledger);}
+.step-tab.current{background:var(--gold);}
+
+/* ---------- Category card ---------- */
+.cat-badge{
+  display:inline-block;font-family:var(--font-mono);font-size:11.5px;letter-spacing:1px;
+  background:var(--ink);color:#F1EEE4;padding:3px 9px;border-radius:5px;margin-bottom:10px;
+}
+.question-block{border-top:1px solid var(--paper-line);padding:18px 0;}
+.question-block:first-of-type{border-top:none;padding-top:6px;}
+.question-text{font-size:15px;font-weight:500;margin:0 0 12px;color:var(--ink);}
+.score-row{display:flex;align-items:center;gap:14px;}
+.score-options{display:flex;gap:6px;}
+.score-opt{
+  width:38px;height:38px;border-radius:50%;border:1.5px solid #CBC3AE;background:#FCFBF8;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-weight:600;
+  cursor:pointer;font-size:14px;color:var(--ink-soft);transition:.12s;
+}
+.score-opt:hover{border-color:var(--ledger);}
+.score-opt.selected{background:var(--ledger);border-color:var(--ledger);color:#fff;}
+.score-guide-toggle{font-size:12px;color:var(--ledger);cursor:pointer;text-decoration:underline;margin-left:auto;}
+.score-guide{background:#FBF7EE;border:1px dashed var(--paper-line);border-radius:7px;padding:10px 14px;margin-top:10px;font-size:12.5px;color:var(--ink-soft);display:none;}
+.score-guide.open{display:block;}
+.score-guide div{margin-bottom:3px;}
+.obs-box{margin-top:20px;background:#F8F5EE;border-radius:8px;padding:16px 18px;}
+.obs-box label{font-size:12.5px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;}
+.obs-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px;}
+.obs-tag{font-size:11.5px;padding:3px 9px;border-radius:20px;background:#EDE7D8;color:var(--ink-soft);}
+.obs-box textarea{width:100%;min-height:64px;font-family:var(--font-body);font-size:13.5px;padding:10px;border:1px solid #CBC3AE;border-radius:7px;background:#fff;resize:vertical;}
+
+/* ---------- Dashboard table ---------- */
+table.list{width:100%;border-collapse:collapse;font-size:13.5px;}
+table.list th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--ink-soft);padding:8px 10px;border-bottom:2px solid var(--paper-line);}
+table.list td{padding:11px 10px;border-bottom:1px solid #EDE9DD;}
+table.list tr:hover td{background:#FBF9F3;}
+.pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11.5px;font-weight:600;}
+.pill.band-outstanding{background:var(--confidence-bg);color:var(--confidence);}
+.pill.band-ready{background:var(--confidence-bg);color:var(--confidence);}
+.pill.band-near{background:var(--caution-bg);color:var(--caution);}
+.pill.band-focus{background:var(--caution-bg);color:#8a5c14;}
+.pill.band-notready{background:var(--risk-bg);color:var(--risk);}
+.empty-state{text-align:center;padding:50px 20px;color:var(--ink-soft);}
+.empty-state .big{font-family:var(--font-display);font-size:20px;color:var(--ink);margin-bottom:6px;}
+
+/* ---------- Index bars (signature ledger-ruler element) ---------- */
+.index-row{margin-bottom:14px;}
+.index-row .index-head{display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px;}
+.index-row .index-head .name{font-weight:600;color:var(--ink);}
+.index-row .index-head .val{font-family:var(--font-mono);font-weight:600;}
+.ruler{
+  position:relative;height:14px;background:#EDE7D8;border-radius:3px;overflow:hidden;
+  background-image:repeating-linear-gradient(90deg, transparent, transparent 9.9%, rgba(22,33,58,0.08) 10%);
+}
+.ruler-fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px 0 0 3px;transition:width .4s;}
+.fill-confidence{background:var(--confidence);}
+.fill-caution{background:var(--caution);}
+.fill-risk{background:var(--risk);}
+
+/* ---------- Report ---------- */
+.report-sheet{background:var(--paper);border:1px solid var(--paper-line);border-radius:var(--radius);box-shadow:var(--shadow-card);padding:0;overflow:hidden;}
+.report-header{
+  background:var(--ink);color:#F1EEE4;padding:22px 32px;display:flex;justify-content:space-between;align-items:flex-start;
+}
+.report-header .org{display:flex;gap:12px;align-items:center;}
+.report-header .org .seal{width:40px;height:40px;border:1.5px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-display);color:var(--gold);font-weight:700;}
+.report-header .org-name{font-family:var(--font-display);font-size:18px;}
+.report-header .org-tag{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#B9C0D4;}
+.report-header .meta{text-align:right;font-size:12px;color:#C7CCDD;}
+.report-header .meta div{margin-bottom:2px;}
+.report-body{padding:28px 32px;}
+.report-section{margin-bottom:22px;}
+.report-section h3{font-family:var(--font-display);font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--ledger);border-bottom:1.5px solid var(--paper-line);padding-bottom:6px;margin:0 0 14px;}
+.profile-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 16px;font-size:13px;}
+.profile-grid div span{display:block;font-size:10.5px;text-transform:uppercase;color:var(--ink-soft);letter-spacing:.4px;}
+.score-hero{display:flex;align-items:center;gap:26px;}
+.score-badge{
+  width:104px;height:104px;border-radius:50%;border:3px solid var(--ledger);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;
+  font-family:var(--font-mono);
+}
+.score-badge .num{font-size:30px;font-weight:700;color:var(--ink);line-height:1;}
+.score-badge .of{font-size:10px;color:var(--ink-soft);}
+.score-status{font-family:var(--font-display);font-size:19px;margin-bottom:4px;}
+.score-narrative{font-size:13.5px;color:var(--ink-soft);max-width:560px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;}
+.chip-list{list-style:none;padding:0;margin:0;}
+.chip-list li{padding:8px 0;border-bottom:1px solid #EDE9DD;font-size:13.5px;display:flex;gap:8px;}
+.chip-list li:last-child{border-bottom:none;}
+.chip-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0;}
+.dot-confidence{background:var(--confidence);}
+.dot-risk{background:var(--risk);}
+table.career{width:100%;border-collapse:collapse;font-size:13px;}
+table.career th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);padding:6px 8px;border-bottom:1.5px solid var(--paper-line);}
+table.career td{padding:9px 8px;border-bottom:1px solid #EDE9DD;vertical-align:top;}
+.suit-score{font-family:var(--font-mono);font-weight:700;color:var(--ledger);}
+table.training th{text-align:left;font-size:10.5px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-soft);padding:6px 8px;border-bottom:1.5px solid var(--paper-line);}
+table.training td{padding:8px;border-bottom:1px solid #EDE9DD;font-size:13px;}
+.priority-high{color:var(--risk);font-weight:600;}
+.priority-med{color:var(--caution);font-weight:600;}
+.priority-low{color:var(--confidence);font-weight:600;}
+.remarks-box{border:1px solid var(--paper-line);border-radius:8px;padding:12px 14px;font-size:13.5px;color:var(--ink-soft);background:#FBF9F3;min-height:50px;}
+.final-rec{display:inline-block;background:var(--ledger);color:#F6EFE4;padding:8px 16px;border-radius:7px;font-weight:600;font-size:14px;}
+.report-footer{border-top:2px solid var(--paper-line);padding:16px 32px;font-size:11px;color:var(--ink-soft);display:flex;justify-content:space-between;}
+
+@media print{
+  .no-print{display:none !important;}
+  body{background:#fff;}
+  .container{max-width:100%;padding:0;}
+  .report-sheet{box-shadow:none;border:none;}
+}
+
+.badge-outline{border:1px solid var(--paper-line);border-radius:6px;padding:2px 8px;font-size:11px;color:var(--ink-soft);}
+.section-note{background:#FBF7EE;border:1px dashed var(--paper-line);border-radius:8px;padding:12px 16px;font-size:13px;color:var(--ink-soft);margin-bottom:18px;}
+.weight-row{display:grid;grid-template-columns:180px 1fr 60px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #EDE9DD;font-size:13px;}
+.weight-row input[type=range]{width:100%;}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* =========================================================================
+   SYNERGY SQUAD — Placement Readiness Assessment System
+   Front-end reference implementation: full business logic + UI.
+   (See README for how this maps onto the Node/Express/PostgreSQL backend.)
+   ========================================================================= */
+
+/* ---------------------------- DATA: CATEGORIES --------------------------- */
+const CATEGORIES = [
+  { id:1, key:"motivation", title:"Career Motivation",
+    objective:"Career clarity, intrinsic motivation, long-term commitment, ambition, alignment of personal goals with career aspirations.",
+    questions:[
+      "What inspired you to pursue this career path?",
+      "How does this role align with your personal goals?",
+      "What aspects of this industry excite you the most?",
+      "Where do you see yourself making an impact in this field?",
+      "What motivates you to keep growing in this profession?"
+    ],
+    observations:["Career clarity","Passion and enthusiasm","Goal orientation","Confidence","Long-term commitment"],
+    guide:{5:"Clear career vision, highly motivated, well-researched goals, passion with practical reasoning.",4:"Good clarity and motivation with realistic goals.",3:"Moderate clarity but lacks depth or examples.",2:"Limited understanding of career direction.",1:"No clear motivation or career direction."},
+    training:"Career clarity workshop + industry immersion sessions" },
+  { id:2, key:"strengths", title:"Key Strengths & Skills",
+    objective:"Awareness of strengths, technical competencies, soft skills, confidence, and ability to apply skills in real situations.",
+    questions:[
+      "What do you consider your top three strengths?",
+      "Can you describe a project where you successfully used these strengths?",
+      "What technical or soft skills make you stand out from other candidates?",
+      "How do you continuously improve your skills?",
+      "How do your strengths contribute when working in a team?"
+    ],
+    observations:["Skill awareness","Confidence","Practical exposure","Communication","Ability to articulate achievements"],
+    guide:{5:"Clearly identifies strengths with strong practical examples.",4:"Good understanding of strengths with relevant examples.",3:"Average awareness with limited examples.",2:"Unable to clearly explain strengths.",1:"No awareness of strengths."},
+    training:"Skill-mapping exercise + portfolio / achievement articulation coaching" },
+  { id:3, key:"weaknesses", title:"Weaknesses & Improvement Areas",
+    objective:"Self-awareness, willingness to learn, coachability, resilience, growth mindset.",
+    questions:[
+      "What is one professional weakness you have identified in yourself?",
+      "Tell me about a situation where you made a mistake. What did you learn from it?",
+      "How do you respond when someone gives you constructive criticism?",
+      "What skill are you currently trying to improve, and what are you doing to improve it?",
+      "If your manager points out poor performance, what would be your immediate response?"
+    ],
+    observations:["Self-awareness","Acceptance of feedback","Growth mindset","Emotional maturity","Willingness to improve"],
+    guide:{5:"Highly self-aware, accepts feedback positively, has a clear improvement plan.",4:"Good awareness with genuine efforts to improve.",3:"Average awareness but limited action.",2:"Defensive or vague answers.",1:"Denies weaknesses or blames others."},
+    training:"Coachability & feedback-response coaching + reflective journaling practice" },
+  { id:4, key:"responsibility", title:"Responsibility & Ownership",
+    objective:"Accountability, reliability, commitment, discipline, ownership of work.",
+    questions:[
+      "Tell me about a situation where you took complete ownership of a task.",
+      "Have you ever failed to meet a deadline? What happened?",
+      "When something goes wrong in a project, what is your first reaction?",
+      "Describe a time when you went beyond what was expected of you.",
+      "How do you prioritize your work when you have multiple responsibilities?"
+    ],
+    observations:["Accountability","Reliability","Time management","Ownership mindset","Professional commitment"],
+    guide:{5:"Takes complete ownership and responsibility.",4:"Usually responsible with good examples.",3:"Accepts responsibility occasionally.",2:"Frequently shifts responsibility.",1:"Avoids accountability."},
+    training:"Accountability & time-management fundamentals" },
+  { id:5, key:"stress", title:"Stress & Pressure Management",
+    objective:"Resilience, emotional control, decision-making, adaptability under pressure, stress tolerance.",
+    questions:[
+      "Tell me about a stressful situation you successfully handled.",
+      "How do you manage multiple deadlines?",
+      "What do you do when your workload suddenly increases?",
+      "Describe a situation where things did not go according to plan.",
+      "How do you stay motivated during difficult periods?"
+    ],
+    observations:["Emotional stability","Calmness","Problem-solving","Resilience","Positive attitude"],
+    guide:{5:"Calm, logical, solution-oriented.",4:"Handles pressure well.",3:"Manages stress reasonably.",2:"Easily overwhelmed.",1:"Cannot function effectively under pressure."},
+    training:"Stress-management & resilience-building sessions" },
+  { id:6, key:"vision", title:"Long-term Career Vision",
+    objective:"Long-term planning, ambition, career commitment, future readiness, professional goal setting.",
+    questions:[
+      "Where do you see yourself in the next five years?",
+      "What steps are you taking today to achieve your long-term career goals?",
+      "How does your first job fit into your overall career plan?",
+      "What additional skills or certifications do you plan to acquire?",
+      "What does career success mean to you?"
+    ],
+    observations:["Career planning","Ambition","Commitment","Future readiness","Goal orientation"],
+    guide:{5:"Well-defined career plan with realistic milestones.",4:"Good career direction with actionable plans.",3:"General goals but limited planning.",2:"Unclear career direction.",1:"No long-term vision."},
+    training:"Goal-setting & career-mapping workshop" },
+  { id:7, key:"communication", title:"Communication & Interpersonal Skills",
+    objective:"Verbal communication, listening ability, clarity of expression, relationship building, emotional intelligence, professionalism.",
+    questions:[
+      "Describe a situation where your communication helped solve a problem.",
+      "How would you explain a difficult concept to someone with no background in it?",
+      "Tell me about a misunderstanding you experienced and how you resolved it.",
+      "How do you ensure people clearly understand your message?",
+      "How do you respond when you receive constructive criticism from your manager?"
+    ],
+    observations:["Communication clarity","Listening skills","Confidence","Professional language","Eye contact and body language"],
+    guide:{5:"Excellent communicator with active listening and confidence.",4:"Communicates clearly with good interpersonal skills.",3:"Average communication with occasional gaps.",2:"Difficulty expressing ideas.",1:"Poor communication and listening skills."},
+    training:"Business communication & active-listening lab" },
+  { id:8, key:"adaptability", title:"Adaptability & Learning Agility",
+    objective:"Learning ability, flexibility, curiosity, innovation, openness to change.",
+    questions:[
+      "Tell me about a time when you had to learn something completely new.",
+      "How do you respond when processes or plans suddenly change?",
+      "What is the last new skill you learned outside your academic curriculum?",
+      "How do you keep yourself updated with industry trends?",
+      "Describe a situation where you had to adapt to a new environment or team."
+    ],
+    observations:["Learning attitude","Adaptability","Curiosity","Innovation","Confidence in unfamiliar situations"],
+    guide:{5:"Learns quickly and adapts confidently.",4:"Adapts well with minimal guidance.",3:"Accepts change but needs support.",2:"Resists change.",1:"Unable to adapt effectively."},
+    training:"Learning-agility & change-readiness bootcamp" },
+  { id:9, key:"teamwork", title:"Teamwork & Collaboration",
+    objective:"Collaboration, teamwork, leadership potential, conflict management, contribution toward group success.",
+    questions:[
+      "Tell me about a time you worked successfully in a team.",
+      "What role do you usually take when working in a team?",
+      "Describe a disagreement you had with a teammate and how you handled it.",
+      "How do you support teammates who are struggling?",
+      "In your opinion, what makes a team successful?"
+    ],
+    observations:["Collaboration","Leadership potential","Conflict resolution","Respect for others","Emotional maturity"],
+    guide:{5:"Excellent team player with leadership qualities.",4:"Works well with teams and collaborates effectively.",3:"Participates adequately but needs guidance.",2:"Limited collaboration skills.",1:"Poor team orientation."},
+    training:"Team collaboration & conflict-resolution workshop" },
+  { id:10, key:"integrity", title:"Professional Integrity & Commitment",
+    objective:"Ethics, honesty, accountability, trustworthiness, reliability, commitment to professional responsibilities.",
+    questions:[
+      "Tell me about a mistake you made and how you handled it.",
+      "What does professional integrity mean to you?",
+      "If you were asked to do something unethical at work, what would you do?",
+      "How do you manage multiple responsibilities and deadlines?",
+      "Why should an employer trust you with important responsibilities?"
+    ],
+    observations:["Integrity","Accountability","Professional ethics","Reliability","Trustworthiness"],
+    guide:{5:"Demonstrates exceptional integrity, accountability, and ethical decision-making.",4:"Strong professional values with good examples.",3:"Understands ethics but lacks practical examples.",2:"Limited understanding of professional responsibility.",1:"Displays poor ethical awareness or accountability."},
+    training:"Professional ethics & workplace-integrity briefing" }
+];
+
+const OVERALL_TRAITS = ["Confidence","Grooming","Eye contact","Body language","Listening skills","Positive attitude","Initiative","Emotional maturity","Overall employability impression"];
+
+/* ------------------- DEGREE / SPECIALIZATION STRUCTURE ------------------- */
+const DEGREE_SPECIALIZATIONS = {
+  "MBA": ["Marketing","Finance","HR","Logistics","Other"],
+  "MCA": ["Software Systems","Data Science","Other"],
+  "BCom": ["General","Accounting & Finance","Other"],
+  "MCom": ["General","Accounting & Finance","Other"],
+  "BBA": ["Marketing","Finance","HR","General","Other"],
+  "BA": ["Economics","English","Psychology","Other"],
+  "BSc": ["Computer Science","Mathematics","Physics","Chemistry","Biotechnology","Other"],
+  "BE": ["CSE","IT","AI & DS","ECE","EEE","Mechanical","Civil","Other"],
+  "BTech": ["CSE","IT","AI & DS","ECE","EEE","Mechanical","Civil","Other"],
+  "Other": ["General"]
+};
+
+/* --------------------- SPECIALIZATION WEIGHT PROFILES --------------------
+   Multiplier applied to each category's contribution to the overall score.
+   1.0 = neutral. Configurable from the Admin panel (session-scoped here;
+   in production this is the `career_mappings`/config table). */
+const DEFAULT_WEIGHTS = Object.fromEntries(CATEGORIES.map(c=>[c.key,1.0]));
+
+const WEIGHT_PROFILES = {
+  "Marketing": {...DEFAULT_WEIGHTS, communication:1.4, adaptability:1.3, teamwork:1.3},
+  "Finance": {...DEFAULT_WEIGHTS, integrity:1.4, responsibility:1.3, stress:1.3},
+  "HR": {...DEFAULT_WEIGHTS, communication:1.4, teamwork:1.3, weaknesses:1.2},
+  "Logistics": {...DEFAULT_WEIGHTS, adaptability:1.4, vision:1.2, responsibility:1.3},
+  "General": {...DEFAULT_WEIGHTS},
+  "Default": {...DEFAULT_WEIGHTS}
+};
+function getWeightProfile(spec){ return WEIGHT_PROFILES[spec] || WEIGHT_PROFILES["Default"]; }
+
+/* ------------------------------ CAREER MAP -------------------------------
+   Each role lists the categories (by key) most predictive of fit. Suitability
+   is computed from the student's scores in those categories at report time. */
+const CAREER_DB = {
+  "MBA|Marketing": [
+    {role:"Sales Executive", primary:["motivation","communication","teamwork"]},
+    {role:"Digital Marketing Executive", primary:["adaptability","communication","strengths"]},
+    {role:"Brand Executive", primary:["communication","vision","strengths"]},
+    {role:"Business Development Associate", primary:["motivation","communication","responsibility"]}
+  ],
+  "MBA|Finance": [
+    {role:"Financial Analyst", primary:["integrity","responsibility","strengths"]},
+    {role:"Credit Analyst", primary:["integrity","stress","responsibility"]},
+    {role:"Banking Associate", primary:["integrity","communication","responsibility"]},
+    {role:"Investment Operations Executive", primary:["responsibility","stress","integrity"]}
+  ],
+  "MBA|HR": [
+    {role:"HR Executive", primary:["communication","teamwork","weaknesses"]},
+    {role:"Recruiter", primary:["communication","motivation","teamwork"]},
+    {role:"Talent Acquisition Associate", primary:["communication","adaptability","teamwork"]},
+    {role:"Learning & Development Coordinator", primary:["communication","vision","weaknesses"]}
+  ],
+  "MBA|Logistics": [
+    {role:"Supply Chain Analyst", primary:["adaptability","responsibility","vision"]},
+    {role:"Operations Executive", primary:["responsibility","stress","adaptability"]},
+    {role:"Logistics Planning Associate", primary:["vision","adaptability","responsibility"]}
+  ],
+  "BCom": [
+    {role:"Accountant", primary:["integrity","responsibility","strengths"]},
+    {role:"Auditor", primary:["integrity","responsibility","weaknesses"]},
+    {role:"Tax Associate", primary:["integrity","responsibility","adaptability"]},
+    {role:"Finance Executive", primary:["integrity","communication","responsibility"]}
+  ],
+  "MCom": [
+    {role:"Accountant", primary:["integrity","responsibility","strengths"]},
+    {role:"Auditor", primary:["integrity","responsibility","weaknesses"]},
+    {role:"Finance Executive", primary:["integrity","communication","responsibility"]}
+  ],
+  "BSc|Computer Science": [
+    {role:"Software Developer", primary:["strengths","adaptability","responsibility"]},
+    {role:"QA Engineer", primary:["responsibility","weaknesses","adaptability"]},
+    {role:"Technical Support Associate", primary:["communication","adaptability","stress"]},
+    {role:"Data Analyst", primary:["strengths","adaptability","responsibility"]}
+  ],
+  "MCA": [
+    {role:"Software Developer", primary:["strengths","adaptability","responsibility"]},
+    {role:"Data Analyst", primary:["strengths","adaptability","responsibility"]},
+    {role:"QA Engineer", primary:["responsibility","weaknesses","adaptability"]}
+  ],
+  "BE|CSE": [
+    {role:"Software Engineer", primary:["strengths","adaptability","responsibility"]},
+    {role:"QA Engineer", primary:["responsibility","weaknesses","adaptability"]},
+    {role:"AI/ML Engineer", primary:["strengths","adaptability","vision"]}
+  ],
+  "BE|IT": [
+    {role:"Software Engineer", primary:["strengths","adaptability","responsibility"]},
+    {role:"Network Engineer", primary:["responsibility","stress","adaptability"]},
+    {role:"Technical Support Engineer", primary:["communication","stress","adaptability"]}
+  ],
+  "BE|ECE": [
+    {role:"Embedded Systems Engineer", primary:["strengths","responsibility","adaptability"]},
+    {role:"Network Engineer", primary:["responsibility","stress","adaptability"]}
+  ],
+  "GENERIC": [
+    {role:"Management Trainee", primary:["motivation","communication","adaptability"]},
+    {role:"Business Associate", primary:["responsibility","communication","teamwork"]},
+    {role:"Operations Associate", primary:["responsibility","adaptability","stress"]}
+  ]
+};
+function careerKeyFor(degree, spec){
+  const k1 = `${degree}|${spec}`;
+  if (CAREER_DB[k1]) return k1;
+  if (CAREER_DB[degree]) return degree;
+  const beAlias = degree==="BTech" ? `BE|${spec}` : (degree==="BE" ? `BE|${spec}` : null);
+  if (beAlias && CAREER_DB[beAlias]) return beAlias;
+  return "GENERIC";
+}
+
+/* ---------------------------- CLASSIFICATION ----------------------------- */
+const BANDS = [
+  {min:90,max:100,label:"Outstanding – Immediate Placement Ready",band:"outstanding"},
+  {min:80,max:89,label:"Placement Ready",band:"ready"},
+  {min:70,max:79,label:"Nearly Ready – Needs Some Training",band:"near"},
+  {min:60,max:69,label:"Focused Skill Development Needed",band:"focus"},
+  {min:0,max:59,label:"Not Yet Placement Ready",band:"notready"}
+];
+function classify(score){ return BANDS.find(b=>score>=b.min && score<=b.max) || BANDS[BANDS.length-1]; }
+
+const FINAL_RECS = [
+  "Recommended for Immediate Placement",
+  "Recommended After Skill Development",
+  "Recommended for Higher Studies Track",
+  "Needs Re-assessment"
+];
+
+/* ------------------------------ APP STATE -------------------------------- */
+const STATE = {
+  role: "Trainer",
+  screen: "dashboard", // dashboard | register | assessment | overallRatings | review | report | admin
+  assessments: [],     // saved (submitted) assessments — session-scoped "database"
+  draft: null,         // in-progress assessment object
+  currentCategory: 0,  // index into CATEGORIES while in assessment
+  activeReportId: null,
+  weightProfiles: JSON.parse(JSON.stringify(WEIGHT_PROFILES)),
+  guideOpen: {}        // toggle state for scoring-guide disclosures
+};
+
+function uid(prefix){ return prefix + "-" + Math.random().toString(36).slice(2,7).toUpperCase(); }
+
+function blankStudent(){
+  return {
+    studentId: uid("SSQ"),
+    registerNo:"", fullName:"", gender:"", dob:"", mobile:"", email:"",
+    college:"", degree:"", department:"", specialization:"", yearOfStudy:"",
+    cgpa:"", hasBacklogs:"No", backlogCount:"0",
+    preferredIndustry:"", preferredRole:"", preferredLocation:"",
+    higherStudiesPlanned:"No", govtJobPrep:"No"
+  };
+}
+
+function blankDraft(){
+  return {
+    id: uid("AST"),
+    student: blankStudent(),
+    responses: CATEGORIES.map(c=>({ categoryId:c.id, scores:[null,null,null,null,null], observationNotes:"" })),
+    overallRatings: Object.fromEntries(OVERALL_TRAITS.map(t=>[t,null])),
+    trainerRemarks:"",
+    finalRecommendation: FINAL_RECS[0],
+    trainerName:"",
+    createdAt: new Date().toISOString(),
+    status:"draft" // draft | submitted
+  };
+}
+
+STATE.draft = blankDraft();
+
+/* =========================================================================
+   SCORING ENGINE
+   ========================================================================= */
+
+// Category score: average of its 5 question scores (1-5), scaled to 0-100.
+function categoryScore(assessment, categoryKey){
+  const cat = CATEGORIES.find(c=>c.key===categoryKey);
+  const resp = assessment.responses.find(r=>r.categoryId===cat.id);
+  const filled = resp.scores.filter(s=>s!==null && s!==undefined);
+  if (filled.length===0) return null;
+  const avg = filled.reduce((a,b)=>a+b,0)/filled.length; // 1-5
+  return Math.round(((avg-1)/4)*100); // scale 1..5 -> 0..100
+}
+
+function allCategoryScores(assessment){
+  const out = {};
+  CATEGORIES.forEach(c=>{ out[c.key] = categoryScore(assessment, c.key); });
+  return out;
+}
+
+function isFullyScored(assessment){
+  return assessment.responses.every(r => r.scores.every(s=>s!==null && s!==undefined));
+}
+
+function overallInterviewerAvg(assessment){
+  const vals = Object.values(assessment.overallRatings).filter(v=>v!==null && v!==undefined);
+  if (vals.length===0) return null;
+  const avg = vals.reduce((a,b)=>a+b,0)/vals.length;
+  return Math.round(((avg-1)/4)*100);
+}
+
+// Weighted overall employability score (0-100):
+// 85% weighted average of the 10 category scores (weights from specialization
+// profile) + 15% overall interviewer-rating composite (grooming, eye contact, etc).
+function computeOverallScore(assessment, weightProfileSet){
+  const spec = assessment.student.specialization || "General";
+  const weights = (weightProfileSet && weightProfileSet[spec]) || getWeightProfile(spec);
+  const scores = allCategoryScores(assessment);
+  let wsum=0, tot=0;
+  CATEGORIES.forEach(c=>{
+    const s = scores[c.key];
+    if (s===null) return;
+    const w = weights[c.key] ?? 1.0;
+    wsum += s*w; tot += w;
+  });
+  const catComposite = tot>0 ? wsum/tot : 0;
+  const interviewerComposite = overallInterviewerAvg(assessment);
+  if (interviewerComposite===null) return Math.round(catComposite);
+  return Math.round(catComposite*0.85 + interviewerComposite*0.15);
+}
+
+function computeIndices(assessment, weightProfileSet){
+  const s = allCategoryScores(assessment);
+  const interviewer = overallInterviewerAvg(assessment) ?? 0;
+  const avgOf = (...keys)=>{
+    const vals = keys.map(k=>s[k]).filter(v=>v!==null && v!==undefined);
+    return vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+  };
+  return {
+    "Employability Readiness": computeOverallScore(assessment, weightProfileSet),
+    "Career Clarity": avgOf("motivation","vision"),
+    "Communication": avgOf("communication"),
+    "Leadership Potential": avgOf("teamwork","responsibility"),
+    "Learning Agility": avgOf("adaptability"),
+    "Professional Behavior": Math.round(((s["integrity"]||0) + interviewer)/2),
+    "Team Collaboration": avgOf("teamwork"),
+    "Integrity": avgOf("integrity")
+  };
+}
+
+function developmentFlags(assessment){
+  const s = allCategoryScores(assessment);
+  return CATEGORIES.filter(c => (s[c.key]!==null) && s[c.key] < 60)
+    .map(c => ({ category:c.title, score:s[c.key], suggestion:c.training }))
+    .sort((a,b)=>a.score-b.score);
+}
+
+function topStrengths(assessment, n=3){
+  const s = allCategoryScores(assessment);
+  return CATEGORIES.filter(c=>s[c.key]!==null)
+    .map(c=>({category:c.title, score:s[c.key]}))
+    .sort((a,b)=>b.score-a.score).slice(0,n);
+}
+
+function topDevelopmentAreas(assessment, n=3){
+  const s = allCategoryScores(assessment);
+  return CATEGORIES.filter(c=>s[c.key]!==null)
+    .map(c=>({category:c.title, score:s[c.key], suggestion:c.training}))
+    .sort((a,b)=>a.score-b.score).slice(0,n);
+}
+
+function recommendedCareers(assessment){
+  const student = assessment.student;
+  const key = careerKeyFor(student.degree, student.specialization);
+  const roles = CAREER_DB[key] || CAREER_DB["GENERIC"];
+  const s = allCategoryScores(assessment);
+  const catTitle = k => CATEGORIES.find(c=>c.key===k).title;
+  return roles.map(r=>{
+    const vals = r.primary.map(k=>s[k]).filter(v=>v!==null && v!==undefined);
+    const suitability = vals.length ? Math.round(vals.reduce((a,b)=>a+b,0)/vals.length) : 0;
+    const ranked = r.primary.map(k=>({k,v:s[k]||0})).sort((a,b)=>b.v-a.v);
+    const strongest = ranked[0];
+    const weakest = ranked[ranked.length-1];
+    return {
+      role: r.role,
+      suitability,
+      reason: `Strong ${catTitle(strongest.k).toLowerCase()} (${strongest.v}/100) supports this path.`,
+      strengthenSkill: catTitle(weakest.k)
+    };
+  }).sort((a,b)=>b.suitability-a.suitability).slice(0,5);
+}
+
+function narrativeSummary(assessment, overall, band){
+  const strengths = topStrengths(assessment,2).map(s=>s.category.toLowerCase());
+  const gaps = topDevelopmentAreas(assessment,2).map(s=>s.category.toLowerCase());
+  const name = assessment.student.fullName || "The candidate";
+  let s = `${name} scored ${overall}/100, placing them in the "${band.label}" band. `;
+  if (strengths.length) s += `Notable strengths include ${strengths.join(" and ")}. `;
+  if (gaps.length) s += `Focused development is recommended in ${gaps.join(" and ")} to strengthen overall readiness.`;
+  return s;
+}
+
+function priorityFor(score){
+  if (score < 50) return "High";
+  if (score < 65) return "Medium";
+  return "Low";
+}
+function durationFor(priority){
+  return priority==="High" ? "3-4 weeks" : priority==="Medium" ? "2 weeks" : "1 week";
+}
+
+/* =========================================================================
+   UI HELPERS
+   ========================================================================= */
+const el = (html) => { const t=document.createElement('template'); t.innerHTML=html.trim(); return t.content.firstElementChild; };
+const $app = () => document.getElementById('app');
+const esc = (s) => (s===undefined||s===null) ? "" : String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function bandFillClass(score){
+  if (score>=80) return "fill-confidence";
+  if (score>=60) return "fill-caution";
+  return "fill-risk";
+}
+function bandPillClass(band){
+  return "band-"+band;
+}
+
+function fmtDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+function go(screen){ STATE.screen = screen; render(); window.scrollTo(0,0); }
+
+function validateStudent(s){
+  const errors = {};
+  if (!s.registerNo.trim()) errors.registerNo = "Register number is required.";
+  else if (STATE.assessments.some(a=>a.student.registerNo===s.registerNo && a.id!==STATE.draft.id)) errors.registerNo = "This register number is already in use.";
+  if (!s.fullName.trim()) errors.fullName = "Full name is required.";
+  if (!s.gender) errors.gender = "Please select a gender.";
+  if (!s.dob) errors.dob = "Date of birth is required.";
+  if (!/^\d{10}$/.test(s.mobile)) errors.mobile = "Mobile number must be exactly 10 digits.";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.email)) errors.email = "Enter a valid email address.";
+  if (!s.college.trim()) errors.college = "College name is required.";
+  if (!s.degree) errors.degree = "Please select a degree.";
+  if (!s.department.trim()) errors.department = "Department is required.";
+  if (!s.yearOfStudy) errors.yearOfStudy = "Please select the year of study.";
+  if (!s.cgpa.toString().trim()) errors.cgpa = "CGPA / percentage is required.";
+  if (!s.specialization) errors.specialization = "Please select a specialization.";
+  if (s.hasBacklogs==="Yes" && (!s.backlogCount || Number(s.backlogCount)<1)) errors.backlogCount = "Enter the number of backlogs.";
+  return errors;
+}
+
+/* =========================================================================
+   RENDER: SHELL / TOPBAR
+   ========================================================================= */
+function render(){
+  const app = $app();
+  app.innerHTML = "";
+  app.appendChild(renderTopbar());
+  let body;
+  switch(STATE.screen){
+    case "dashboard": body = renderDashboard(); break;
+    case "register": body = renderRegisterForm(); break;
+    case "assessment": body = renderAssessment(); break;
+    case "overallRatings": body = renderOverallRatings(); break;
+    case "review": body = renderReview(); break;
+    case "report": body = renderReport(); break;
+    case "admin": body = renderAdmin(); break;
+    default: body = renderDashboard();
+  }
+  app.appendChild(body);
+}
+
+function renderTopbar(){
+  const wrap = el(`<div class="topbar no-print">
+    <div class="brand">
+      <div class="seal">S</div>
+      <div class="brand-text">
+        <span class="name">Synergy Squad</span>
+        <span class="tag">Placement Readiness Assessment</span>
+      </div>
+    </div>
+    <div class="tabs" id="topTabs"></div>
+    <div class="role-switch">
+      <label>Role</label>
+      <select id="roleSelect">
+        ${["Trainer","Placement Officer","Admin","Student"].map(r=>`<option value="${r}" ${STATE.role===r?"selected":""}>${r}</option>`).join("")}
+      </select>
+    </div>
+  </div>`);
+
+  const tabs = wrap.querySelector("#topTabs");
+  const tabDefs = [
+    {key:"dashboard", label:"Dashboard", roles:["Trainer","Placement Officer","Admin","Student"]},
+    {key:"admin", label:"Admin Config", roles:["Admin"]}
+  ];
+  tabDefs.filter(t=>t.roles.includes(STATE.role)).forEach(t=>{
+    const b = el(`<button class="tab-btn ${STATE.screen===t.key?'active':''}">${t.label}</button>`);
+    b.onclick = ()=>go(t.key);
+    tabs.appendChild(b);
+  });
+
+  wrap.querySelector("#roleSelect").onchange = (e)=>{
+    STATE.role = e.target.value;
+    STATE.screen = "dashboard";
+    render();
+  };
+  return wrap;
+}
+
+/* =========================================================================
+   RENDER: DASHBOARD
+   ========================================================================= */
+function renderDashboard(){
+  const wrap = el(`<div class="container"></div>`);
+  const isStudentRole = STATE.role === "Student";
+
+  if (isStudentRole){
+    wrap.appendChild(renderStudentDashboard());
+    return wrap;
+  }
+
+  const header = el(`<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px;">
+    <div>
+      <h1 class="page-title">Assessment Dashboard</h1>
+      <p class="page-sub">${STATE.role === "Placement Officer" ? "Review and compare submitted student assessments." : "Create, continue, and review student placement-readiness assessments."}</p>
+    </div>
+  </div>`);
+  wrap.appendChild(header);
+
+  if (STATE.role === "Trainer"){
+    const actions = el(`<div style="margin-bottom:20px;display:flex;gap:10px;"></div>`);
+    const newBtn = el(`<button class="btn btn-primary">+ New Student Assessment</button>`);
+    newBtn.onclick = ()=>{ STATE.draft = blankDraft(); STATE.currentCategory = 0; go("register"); };
+    actions.appendChild(newBtn);
+    wrap.appendChild(actions);
+
+    if (STATE.draft && STATE.draft.status==="draft" && STATE.draft.student.fullName){
+      const card = el(`<div class="card">
+        <h2>Continue draft</h2>
+        <p class="card-sub">${esc(STATE.draft.student.fullName)} — ${esc(STATE.draft.student.college)||"—"}</p>
+      </div>`);
+      const resumeBtn = el(`<button class="btn btn-ledger">Resume Assessment</button>`);
+      resumeBtn.onclick = ()=>go("register");
+      card.appendChild(resumeBtn);
+      wrap.appendChild(card);
+    }
+  }
+
+  const listCard = el(`<div class="card"></div>`);
+  listCard.appendChild(el(`<h2>Submitted Assessments</h2>`));
+  listCard.appendChild(el(`<p class="card-sub">${STATE.assessments.length} record(s) this session</p>`));
+
+  if (STATE.assessments.length===0){
+    listCard.appendChild(el(`<div class="empty-state">
+      <div class="big">No assessments yet</div>
+      <div>Once a trainer submits an interview, the student's report will appear here.</div>
+    </div>`));
+  } else {
+    const table = el(`<table class="list">
+      <thead><tr>
+        <th>Student</th><th>College / Degree</th><th>Specialization</th><th>Score</th><th>Status</th><th>Date</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>`);
+    const tbody = table.querySelector('tbody');
+    STATE.assessments.slice().sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt)).forEach(a=>{
+      const overall = computeOverallScore(a, STATE.weightProfiles);
+      const band = classify(overall);
+      const row = el(`<tr>
+        <td><strong>${esc(a.student.fullName)}</strong><br><span class="badge-outline">${esc(a.student.registerNo)}</span></td>
+        <td>${esc(a.student.college)}<br><span class="helptext">${esc(a.student.degree)}</span></td>
+        <td>${esc(a.student.specialization)}</td>
+        <td><span class="pill ${bandPillClass(band.band)}">${overall}/100</span></td>
+        <td>${a.status==="submitted" ? "Submitted" : "Draft"}</td>
+        <td>${fmtDate(a.createdAt)}</td>
+        <td></td>
+      </tr>`);
+      const btn = el(`<button class="btn btn-outline" style="padding:6px 12px;font-size:12.5px;">View Report</button>`);
+      btn.onclick = ()=>{ STATE.activeReportId = a.id; go("report"); };
+      row.lastElementChild.appendChild(btn);
+      tbody.appendChild(row);
+    });
+    listCard.appendChild(table);
+  }
+  wrap.appendChild(listCard);
+  return wrap;
+}
+
+function renderStudentDashboard(){
+  const wrap = el(`<div></div>`);
+  wrap.appendChild(el(`<h1 class="page-title">My Reports</h1><p class="page-sub">View your placement-readiness report and recommended training plan.</p>`));
+  const mine = STATE.assessments.filter(a=>a.status==="submitted");
+  if (mine.length===0){
+    wrap.appendChild(el(`<div class="card"><div class="empty-state"><div class="big">No report available yet</div><div>Your trainer will publish a report after your assessment interview.</div></div></div>`));
+    return wrap;
+  }
+  mine.forEach(a=>{
+    const overall = computeOverallScore(a, STATE.weightProfiles);
+    const band = classify(overall);
+    const card = el(`<div class="card">
+      <h2>${esc(a.student.fullName)}</h2>
+      <p class="card-sub">${esc(a.student.college)} · ${esc(a.student.degree)} ${esc(a.student.specialization)}</p>
+      <span class="pill ${bandPillClass(band.band)}">${overall}/100 — ${band.label}</span>
+    </div>`);
+    const btn = el(`<button class="btn btn-outline" style="margin-top:14px;">View Full Report</button>`);
+    btn.onclick = ()=>{ STATE.activeReportId=a.id; go("report"); };
+    card.appendChild(btn);
+    wrap.appendChild(card);
+  });
+  return wrap;
+}
+
+/* =========================================================================
+   RENDER: STUDENT REGISTRATION
+   ========================================================================= */
+function renderRegisterForm(){
+  const wrap = el(`<div class="container narrow"></div>`);
+  wrap.appendChild(el(`<h1 class="page-title">Create New Student Assessment</h1><p class="page-sub">Capture student details before starting the structured interview. Fields marked <span class="req">*</span> are mandatory.</p>`));
+
+  const s = STATE.draft.student;
+  let errors = {};
+
+  const card = el(`<div class="card"></div>`);
+
+  card.appendChild(el(`<h2>Personal Information</h2><p class="card-sub">Student ID: <span class="badge-outline">${s.studentId}</span> (auto-generated)</p>`));
+  const g1 = el(`<div class="grid"></div>`);
+  g1.appendChild(field("Register Number", "registerNo", s.registerNo, "text", true));
+  g1.appendChild(field("Full Name", "fullName", s.fullName, "text", true));
+  g1.appendChild(selectField("Gender", "gender", s.gender, ["Male","Female","Other","Prefer not to say"], true));
+  g1.appendChild(field("Date of Birth", "dob", s.dob, "date", true));
+  g1.appendChild(field("Mobile Number", "mobile", s.mobile, "text", true, "10-digit number"));
+  g1.appendChild(field("Email", "email", s.email, "email", true));
+  card.appendChild(g1);
+
+  card.appendChild(el(`<h2 style="margin-top:24px;">Educational Information</h2>`));
+  const g2 = el(`<div class="grid"></div>`);
+  g2.appendChild(field("College Name", "college", s.college, "text", true));
+  g2.appendChild(selectField("Degree", "degree", s.degree, Object.keys(DEGREE_SPECIALIZATIONS), true));
+  g2.appendChild(field("Department", "department", s.department, "text", true));
+  g2.appendChild(selectField("Year of Study", "yearOfStudy", s.yearOfStudy, ["1st Year","2nd Year","3rd Year","4th Year","Final Year"], true));
+  g2.appendChild(field("CGPA / Percentage", "cgpa", s.cgpa, "text", true));
+  g2.appendChild(selectField("Specialization", "specialization", s.specialization, DEGREE_SPECIALIZATIONS[s.degree]||["Select degree first"], true));
+  g2.appendChild(selectField("Current Backlogs?", "hasBacklogs", s.hasBacklogs, ["No","Yes"], false));
+  if (s.hasBacklogs==="Yes") g2.appendChild(field("Number of Backlogs", "backlogCount", s.backlogCount, "number", true));
+  card.appendChild(g2);
+
+  card.appendChild(el(`<h2 style="margin-top:24px;">Career Preferences</h2>`));
+  const g3 = el(`<div class="grid"></div>`);
+  g3.appendChild(field("Preferred Industry", "preferredIndustry", s.preferredIndustry, "text", false));
+  g3.appendChild(field("Preferred Job Role", "preferredRole", s.preferredRole, "text", false));
+  g3.appendChild(field("Preferred Work Location", "preferredLocation", s.preferredLocation, "text", false));
+  g3.appendChild(selectField("Higher Studies Planned?", "higherStudiesPlanned", s.higherStudiesPlanned, ["No","Yes"], false));
+  g3.appendChild(selectField("Government Job Preparation?", "govtJobPrep", s.govtJobPrep, ["No","Yes"], false));
+  card.appendChild(g3);
+
+  card.appendChild(el(`<h2 style="margin-top:24px;">Assessment Conducted By</h2>`));
+  const g4 = el(`<div class="grid"></div>`);
+  g4.appendChild(field("Trainer / Interviewer Name", "trainerName", STATE.draft.trainerName, "text", false));
+  card.appendChild(g4);
+
+  wrap.appendChild(card);
+
+  // wire inputs
+  function wireInputs(){
+    card.querySelectorAll("[data-field]").forEach(inp=>{
+      inp.addEventListener("change", (e)=>{
+        const f = inp.dataset.field;
+        if (f==="trainerName"){ STATE.draft.trainerName = e.target.value; return; }
+        s[f] = e.target.value;
+        if (f==="degree"){ s.specialization=""; render(); return; }
+        render();
+      });
+    });
+  }
+  wireInputs();
+
+  const btnRow = el(`<div class="btn-row no-print">
+    <button class="btn btn-outline" id="cancelBtn">Cancel</button>
+    <div class="right">
+      <button class="btn btn-outline" id="saveDraftBtn">Save Draft</button>
+      <button class="btn btn-primary" id="startBtn">Start Assessment →</button>
+    </div>
+  </div>`);
+  wrap.appendChild(btnRow);
+
+  const errBanner = el(`<div class="section-note" style="display:none;color:var(--risk);border-color:var(--risk);" id="errBanner"></div>`);
+  wrap.insertBefore(errBanner, card);
+
+  btnRow.querySelector("#cancelBtn").onclick = ()=>{ if(confirm("Discard this assessment and return to dashboard?")) go("dashboard"); };
+  btnRow.querySelector("#saveDraftBtn").onclick = ()=>{ STATE.draft.status="draft"; upsertDraftIntoList(); alert("Draft saved."); };
+  btnRow.querySelector("#startBtn").onclick = ()=>{
+    errors = validateStudent(s);
+    if (Object.keys(errors).length){
+      errBanner.style.display="block";
+      errBanner.textContent = "Please resolve the highlighted fields before starting the assessment: " + Object.values(errors).join(" ");
+      markInvalid(card, errors);
+      wrap.scrollIntoView();
+      return;
+    }
+    STATE.draft.status="draft";
+    upsertDraftIntoList();
+    STATE.currentCategory = 0;
+    go("assessment");
+  };
+
+  return wrap;
+}
+
+function field(label, name, value, type, required, help){
+  const w = el(`<div class="field">
+    <label>${label} ${required?'<span class="req">*</span>':""}</label>
+    <input data-field="${name}" type="${type}" value="${esc(value)}" ${type==='number'?'min="0"':''}/>
+    ${help?`<span class="helptext">${help}</span>`:`<span class="err"></span>`}
+  </div>`);
+  return w;
+}
+function selectField(label, name, value, options, required){
+  const w = el(`<div class="field">
+    <label>${label} ${required?'<span class="req">*</span>':""}</label>
+    <select data-field="${name}">
+      <option value="">Select…</option>
+      ${options.map(o=>`<option value="${esc(o)}" ${value===o?"selected":""}>${esc(o)}</option>`).join("")}
+    </select>
+    <span class="err"></span>
+  </div>`);
+  return w;
+}
+function markInvalid(card, errors){
+  card.querySelectorAll("[data-field]").forEach(inp=>{
+    const f = inp.dataset.field;
+    if (errors[f]){
+      inp.classList.add("invalid");
+      const err = inp.parentElement.querySelector(".err");
+      if (err) err.textContent = errors[f];
+    }
+  });
+}
+
+function upsertDraftIntoList(){
+  const idx = STATE.assessments.findIndex(a=>a.id===STATE.draft.id);
+  const copy = JSON.parse(JSON.stringify(STATE.draft));
+  if (idx>=0) STATE.assessments[idx]=copy; else STATE.assessments.push(copy);
+}
+
+/* =========================================================================
+   RENDER: INTERVIEW ASSESSMENT WIZARD (10 categories x 5 questions)
+   ========================================================================= */
+function renderAssessment(){
+  const wrap = el(`<div class="container narrow"></div>`);
+  const idx = STATE.currentCategory;
+  const cat = CATEGORIES[idx];
+  const resp = STATE.draft.responses.find(r=>r.categoryId===cat.id);
+
+  wrap.appendChild(el(`<h1 class="page-title">${esc(STATE.draft.student.fullName)||"Interview Assessment"}</h1>
+    <p class="page-sub">Structured interview · scoring 1 (lowest) – 5 (highest) per question. Responses auto-save as you go.</p>`));
+
+  const stepperWrap = el(`<div class="stepper-wrap">
+    <div class="stepper-label">Category ${idx+1} of ${CATEGORIES.length}</div>
+    <div class="stepper"></div>
+  </div>`);
+  const stepper = stepperWrap.querySelector(".stepper");
+  CATEGORIES.forEach((c,i)=>{
+    const filled = STATE.draft.responses.find(r=>r.categoryId===c.id).scores.every(s=>s!==null);
+    const cls = i===idx ? "current" : (filled ? "done" : "");
+    stepper.appendChild(el(`<div class="step-tab ${cls}" title="${c.title}"></div>`));
+  });
+  wrap.appendChild(stepperWrap);
+
+  const card = el(`<div class="card"></div>`);
+  card.appendChild(el(`<span class="cat-badge">CATEGORY ${cat.id} · ${cat.key.toUpperCase()}</span>`));
+  card.appendChild(el(`<h2>${cat.title}</h2>`));
+  card.appendChild(el(`<p class="card-sub">${cat.objective}</p>`));
+
+  cat.questions.forEach((q, qi)=>{
+    const qBlock = el(`<div class="question-block">
+      <p class="question-text">${qi+1}. ${q}</p>
+      <div class="score-row">
+        <div class="score-options"></div>
+        <span class="score-guide-toggle">Scoring guide</span>
+      </div>
+      <div class="score-guide"></div>
+    </div>`);
+    const opts = qBlock.querySelector(".score-options");
+    for (let v=1; v<=5; v++){
+      const b = el(`<div class="score-opt ${resp.scores[qi]===v?'selected':''}">${v}</div>`);
+      b.onclick = ()=>{
+        resp.scores[qi] = v;
+        upsertDraftIntoList();
+        render();
+      };
+      opts.appendChild(b);
+    }
+    const guideBox = qBlock.querySelector(".score-guide");
+    guideBox.innerHTML = [5,4,3,2,1].map(v=>`<div><strong>${v}</strong> — ${cat.guide[v]}</div>`).join("");
+    qBlock.querySelector(".score-guide-toggle").onclick = ()=>{ guideBox.classList.toggle("open"); };
+    card.appendChild(qBlock);
+  });
+
+  const obsBox = el(`<div class="obs-box">
+    <label>Trainer Observations</label>
+    <div class="obs-tags">${cat.observations.map(o=>`<span class="obs-tag">${o}</span>`).join("")}</div>
+    <textarea placeholder="Notes on ${cat.observations.join(', ').toLowerCase()}…">${esc(resp.observationNotes)}</textarea>
+  </div>`);
+  obsBox.querySelector("textarea").addEventListener("input",(e)=>{ resp.observationNotes = e.target.value; });
+  card.appendChild(obsBox);
+
+  wrap.appendChild(card);
+
+  const btnRow = el(`<div class="btn-row no-print">
+    <button class="btn btn-outline" id="prevBtn">${idx===0?"← Back to Student Info":"← Previous Category"}</button>
+    <div class="right">
+      <button class="btn btn-outline" id="saveExitBtn">Save & Exit</button>
+      <button class="btn btn-primary" id="nextBtn">${idx===CATEGORIES.length-1 ? "Continue to Overall Ratings →" : "Next Category →"}</button>
+    </div>
+  </div>`);
+  btnRow.querySelector("#prevBtn").onclick = ()=>{
+    if (idx===0) go("register"); else { STATE.currentCategory--; render(); window.scrollTo(0,0); }
+  };
+  btnRow.querySelector("#saveExitBtn").onclick = ()=>{ upsertDraftIntoList(); go("dashboard"); };
+  btnRow.querySelector("#nextBtn").onclick = ()=>{
+    const unscored = resp.scores.some(s=>s===null);
+    if (unscored){ alert("Please score all 5 questions in this category before continuing."); return; }
+    upsertDraftIntoList();
+    if (idx===CATEGORIES.length-1) go("overallRatings");
+    else { STATE.currentCategory++; render(); window.scrollTo(0,0); }
+  };
+  wrap.appendChild(btnRow);
+
+  return wrap;
+}
+
+/* =========================================================================
+   RENDER: OVERALL INTERVIEWER RATINGS (grooming, eye contact, etc.)
+   ========================================================================= */
+function renderOverallRatings(){
+  const wrap = el(`<div class="container narrow"></div>`);
+  wrap.appendChild(el(`<h1 class="page-title">Overall Interviewer Ratings</h1>
+    <p class="page-sub">Holistic impressions across the full interview — feeds the Professional Behavior index.</p>`));
+
+  const card = el(`<div class="card"></div>`);
+  OVERALL_TRAITS.forEach(trait=>{
+    const val = STATE.draft.overallRatings[trait];
+    const row = el(`<div class="question-block">
+      <p class="question-text">${trait}</p>
+      <div class="score-options"></div>
+    </div>`);
+    const opts = row.querySelector(".score-options");
+    for (let v=1; v<=5; v++){
+      const b = el(`<div class="score-opt ${val===v?'selected':''}">${v}</div>`);
+      b.onclick = ()=>{ STATE.draft.overallRatings[trait]=v; upsertDraftIntoList(); render(); };
+      opts.appendChild(b);
+    }
+    card.appendChild(row);
+  });
+  wrap.appendChild(card);
+
+  const btnRow = el(`<div class="btn-row no-print">
+    <button class="btn btn-outline" id="backBtn">← Back to Categories</button>
+    <button class="btn btn-primary" id="reviewBtn">Continue to Review →</button>
+  </div>`);
+  btnRow.querySelector("#backBtn").onclick = ()=>{ STATE.currentCategory = CATEGORIES.length-1; go("assessment"); };
+  btnRow.querySelector("#reviewBtn").onclick = ()=>{
+    const unscored = Object.values(STATE.draft.overallRatings).some(v=>v===null);
+    if (unscored){ alert("Please rate all overall-impression traits before continuing."); return; }
+    go("review");
+  };
+  wrap.appendChild(btnRow);
+  return wrap;
+}
+
+/* =========================================================================
+   RENDER: REVIEW & SUBMIT
+   ========================================================================= */
+function renderReview(){
+  const wrap = el(`<div class="container"></div>`);
+  const a = STATE.draft;
+  wrap.appendChild(el(`<h1 class="page-title">Review & Submit</h1><p class="page-sub">Confirm category scores, add trainer remarks, and choose a final recommendation. All 10 categories must be scored before a report can be generated.</p>`));
+
+  const scores = allCategoryScores(a);
+  const summaryCard = el(`<div class="card"></div>`);
+  summaryCard.appendChild(el(`<h2>Category Scores</h2>`));
+  const grid = el(`<div class="grid g3"></div>`);
+  CATEGORIES.forEach(c=>{
+    const sc = scores[c.key];
+    grid.appendChild(el(`<div class="index-row" style="grid-column:span 1;">
+      <div class="index-head"><span class="name">${c.title}</span><span class="val">${sc===null?"—":sc}</span></div>
+      <div class="ruler"><div class="ruler-fill ${sc===null?'':bandFillClass(sc)}" style="width:${sc||0}%;"></div></div>
+    </div>`));
+  });
+  summaryCard.appendChild(grid);
+  wrap.appendChild(summaryCard);
+
+  const notFullyScored = !isFullyScored(a);
+
+  const remarksCard = el(`<div class="card"></div>`);
+  remarksCard.appendChild(el(`<h2>Trainer Remarks</h2><p class="card-sub">Up to 500 characters — appears on the final report.</p>`));
+  const ta = el(`<textarea maxlength="500" style="width:100%;min-height:90px;font-family:inherit;font-size:14px;padding:10px;border:1px solid #CBC3AE;border-radius:7px;">${esc(a.trainerRemarks)}</textarea>`);
+  ta.addEventListener("input",(e)=>{ a.trainerRemarks = e.target.value; charCount.textContent = `${e.target.value.length}/500`; });
+  remarksCard.appendChild(ta);
+  const charCount = el(`<div class="helptext" style="text-align:right;">${a.trainerRemarks.length}/500</div>`);
+  remarksCard.appendChild(charCount);
+
+  remarksCard.appendChild(el(`<h2 style="margin-top:20px;">Final Recommendation</h2>`));
+  const sel = el(`<select style="width:100%;padding:9px 11px;border:1px solid #CBC3AE;border-radius:7px;font-family:inherit;font-size:14.5px;">
+    ${FINAL_RECS.map(r=>`<option ${a.finalRecommendation===r?"selected":""}>${r}</option>`).join("")}
+  </select>`);
+  sel.onchange = (e)=>{ a.finalRecommendation = e.target.value; };
+  remarksCard.appendChild(sel);
+  wrap.appendChild(remarksCard);
+
+  if (notFullyScored){
+    wrap.appendChild(el(`<div class="section-note" style="color:var(--risk);border-color:var(--risk);">All 10 categories must be fully scored before a report can be generated. Return to the assessment to complete any remaining questions.</div>`));
+  }
+
+  const btnRow = el(`<div class="btn-row no-print">
+    <button class="btn btn-outline" id="backBtn">← Back to Ratings</button>
+    <button class="btn btn-primary" id="genBtn" ${notFullyScored?"disabled":""}>Generate Report →</button>
+  </div>`);
+  btnRow.querySelector("#backBtn").onclick = ()=>go("overallRatings");
+  btnRow.querySelector("#genBtn").onclick = ()=>{
+    if (notFullyScored) return;
+    a.status = "submitted";
+    upsertDraftIntoList();
+    STATE.activeReportId = a.id;
+    go("report");
+  };
+  wrap.appendChild(btnRow);
+  return wrap;
+}
+
+/* =========================================================================
+   RENDER: ONE-PAGE REPORT
+   ========================================================================= */
+function renderReport(){
+  const wrap = el(`<div class="container"></div>`);
+  const a = STATE.assessments.find(x=>x.id===STATE.activeReportId) || STATE.draft;
+  if (!a || !a.student.fullName){
+    wrap.appendChild(el(`<div class="empty-state"><div class="big">No report selected</div></div>`));
+    return wrap;
+  }
+
+  const overall = computeOverallScore(a, STATE.weightProfiles);
+  const band = classify(overall);
+  const indices = computeIndices(a, STATE.weightProfiles);
+  const strengths = topStrengths(a,3);
+  const gaps = topDevelopmentAreas(a,3);
+  const careers = recommendedCareers(a);
+  const flags = developmentFlags(a);
+  const narrative = narrativeSummary(a, overall, band);
+  const reportId = "RPT-" + a.id.split("-")[1];
+
+  const actions = el(`<div class="btn-row no-print" style="margin-top:0;margin-bottom:16px;">
+    <button class="btn btn-outline" id="backDashBtn">← Back to Dashboard</button>
+    <div class="right">
+      <button class="btn btn-ledger" id="printBtn">🖨 Export / Print PDF</button>
+    </div>
+  </div>`);
+  actions.querySelector("#backDashBtn").onclick = ()=>go("dashboard");
+  actions.querySelector("#printBtn").onclick = ()=>window.print();
+  wrap.appendChild(actions);
+
+  const sheet = el(`<div class="report-sheet"></div>`);
+
+  sheet.appendChild(el(`<div class="report-header">
+    <div class="org">
+      <div class="seal">S</div>
+      <div>
+        <div class="org-name">Synergy Squad</div>
+        <div class="org-tag">Placement Readiness Report</div>
+      </div>
+    </div>
+    <div class="meta">
+      <div>Report ID: ${reportId}</div>
+      <div>Assessment Date: ${fmtDate(a.createdAt)}</div>
+      <div>College: ${esc(a.student.college)||"—"}</div>
+    </div>
+  </div>`));
+
+  const body = el(`<div class="report-body"></div>`);
+
+  // Student profile
+  body.appendChild(el(`<div class="report-section">
+    <h3>Student Profile</h3>
+    <div class="profile-grid">
+      <div><span>Student ID</span>${esc(a.student.studentId)}</div>
+      <div><span>Name</span>${esc(a.student.fullName)}</div>
+      <div><span>Register No.</span>${esc(a.student.registerNo)}</div>
+      <div><span>Degree</span>${esc(a.student.degree)} — ${esc(a.student.specialization)}</div>
+      <div><span>College</span>${esc(a.student.college)}</div>
+      <div><span>Year of Study</span>${esc(a.student.yearOfStudy)}</div>
+      <div><span>Email</span>${esc(a.student.email)}</div>
+      <div><span>Mobile</span>${esc(a.student.mobile)}</div>
+    </div>
+  </div>`));
+
+  // Assessment summary
+  const summarySection = el(`<div class="report-section"></div>`);
+  summarySection.appendChild(el(`<h3>Assessment Summary</h3>`));
+  const hero = el(`<div class="score-hero">
+    <div class="score-badge"><div class="num">${overall}</div><div class="of">OUT OF 100</div></div>
+    <div>
+      <div class="score-status" style="color:${overall>=80?'var(--confidence)':overall>=60?'var(--caution)':'var(--risk)'}">${band.label}</div>
+      <div class="score-narrative">${esc(narrative)}</div>
+    </div>
+  </div>`);
+  summarySection.appendChild(hero);
+  body.appendChild(summarySection);
+
+  // Indices
+  const idxSection = el(`<div class="report-section"></div>`);
+  idxSection.appendChild(el(`<h3>Readiness Indices</h3>`));
+  Object.entries(indices).forEach(([name,val])=>{
+    idxSection.appendChild(el(`<div class="index-row">
+      <div class="index-head"><span class="name">${name}</span><span class="val">${val}</span></div>
+      <div class="ruler"><div class="ruler-fill ${bandFillClass(val)}" style="width:${val}%;"></div></div>
+    </div>`));
+  });
+  body.appendChild(idxSection);
+
+  // Strengths & development areas
+  const twoCol = el(`<div class="report-section two-col"></div>`);
+  const sBox = el(`<div><h3>Top Strengths</h3><ul class="chip-list"></ul></div>`);
+  strengths.forEach(s=>{
+    sBox.querySelector("ul").appendChild(el(`<li><span class="chip-dot dot-confidence"></span><div><strong>${s.category}</strong> — ${s.score}/100. A core asset to lead with in interviews.</div></li>`));
+  });
+  const dBox = el(`<div><h3>Development Areas</h3><ul class="chip-list"></ul></div>`);
+  gaps.forEach(g=>{
+    dBox.querySelector("ul").appendChild(el(`<li><span class="chip-dot dot-risk"></span><div><strong>${g.category}</strong> — ${g.score}/100. ${g.suggestion}.</div></li>`));
+  });
+  twoCol.appendChild(sBox); twoCol.appendChild(dBox);
+  body.appendChild(twoCol);
+
+  // Career paths
+  const careerSection = el(`<div class="report-section"></div>`);
+  careerSection.appendChild(el(`<h3>Recommended Career Paths</h3>`));
+  const ctable = el(`<table class="career"><thead><tr><th>Role</th><th>Suitability</th><th>Why it fits</th><th>Skill to strengthen</th></tr></thead><tbody></tbody></table>`);
+  careers.forEach(c=>{
+    ctable.querySelector("tbody").appendChild(el(`<tr>
+      <td><strong>${c.role}</strong></td>
+      <td class="suit-score">${c.suitability}/100</td>
+      <td>${c.reason}</td>
+      <td>${c.strengthenSkill}</td>
+    </tr>`));
+  });
+  careerSection.appendChild(ctable);
+  body.appendChild(careerSection);
+
+  // Training plan
+  const trainSection = el(`<div class="report-section"></div>`);
+  trainSection.appendChild(el(`<h3>Recommended Training Plan</h3>`));
+  const trows = (flags.length ? flags : topDevelopmentAreas(a,2)).map(f=>{
+    const p = priorityFor(f.score);
+    return `<tr><td>${f.suggestion}</td><td class="priority-${p.toLowerCase()}">${p}</td><td>${durationFor(p)}</td></tr>`;
+  }).join("");
+  trainSection.appendChild(el(`<table class="training"><thead><tr><th>Training Area</th><th>Priority</th><th>Suggested Duration</th></tr></thead><tbody>${trows || '<tr><td colspan="3">No focused training required — all categories are within a healthy range.</td></tr>'}</tbody></table>`));
+  body.appendChild(trainSection);
+
+  // Trainer remarks + final rec
+  const remarksSection = el(`<div class="report-section two-col"></div>`);
+  remarksSection.appendChild(el(`<div><h3>Trainer Remarks</h3><div class="remarks-box">${esc(a.trainerRemarks)||"—"}</div></div>`));
+  remarksSection.appendChild(el(`<div><h3>Final Recommendation</h3><span class="final-rec">${a.finalRecommendation}</span></div>`));
+  body.appendChild(remarksSection);
+
+  sheet.appendChild(body);
+
+  sheet.appendChild(el(`<div class="report-footer">
+    <div>Assessed by: ${esc(a.trainerName)||"—"} · Synergy Squad</div>
+    <div>v1.0 · This report supports career guidance and does not constitute a final hiring decision.</div>
+  </div>`));
+
+  wrap.appendChild(sheet);
+  return wrap;
+}
+
+/* =========================================================================
+   RENDER: ADMIN — CONFIGURABLE SPECIALIZATION WEIGHTS
+   ========================================================================= */
+function renderAdmin(){
+  const wrap = el(`<div class="container"></div>`);
+  wrap.appendChild(el(`<h1 class="page-title">Admin Configuration</h1><p class="page-sub">Adjust how much each of the 10 categories contributes to the overall employability score, per specialization. Changes apply immediately to all reports in this session.</p>`));
+
+  const specs = Array.from(new Set(Object.values(DEGREE_SPECIALIZATIONS).flat()));
+  const specSelectWrap = el(`<div class="card"></div>`);
+  specSelectWrap.appendChild(el(`<h2>Specialization Weight Profile</h2><p class="card-sub">Select a specialization to view/edit its category weightings (0.5×–2.0×).</p>`));
+  const select = el(`<select style="max-width:280px;padding:8px 10px;border:1px solid #CBC3AE;border-radius:7px;margin-bottom:10px;"></select>`);
+  specs.forEach(s=> select.appendChild(el(`<option ${s==="Marketing"?"selected":""}>${s}</option>`)));
+  specSelectWrap.appendChild(select);
+
+  const weightsBox = el(`<div></div>`);
+  function renderWeights(spec){
+    weightsBox.innerHTML = "";
+    if (!STATE.weightProfiles[spec]) STATE.weightProfiles[spec] = {...DEFAULT_WEIGHTS};
+    const profile = STATE.weightProfiles[spec];
+    CATEGORIES.forEach(c=>{
+      const w = profile[c.key] ?? 1.0;
+      const row = el(`<div class="weight-row">
+        <div>${c.title}</div>
+        <input type="range" min="0.5" max="2.0" step="0.1" value="${w}">
+        <div class="valLabel" style="font-family:var(--font-mono);text-align:right;">${w.toFixed(1)}×</div>
+      </div>`);
+      row.querySelector("input").addEventListener("input",(e)=>{
+        profile[c.key] = parseFloat(e.target.value);
+        row.querySelector(".valLabel").textContent = profile[c.key].toFixed(1)+"×";
+      });
+      weightsBox.appendChild(row);
+    });
+  }
+  renderWeights(select.value);
+  select.onchange = (e)=>renderWeights(e.target.value);
+  specSelectWrap.appendChild(weightsBox);
+
+  const saveBtn = el(`<button class="btn btn-primary" style="margin-top:16px;">Save Weight Profile</button>`);
+  saveBtn.onclick = ()=>{ alert(`Weight profile for "${select.value}" saved for this session.`); };
+  specSelectWrap.appendChild(saveBtn);
+  wrap.appendChild(specSelectWrap);
+
+  const classCard = el(`<div class="card"></div>`);
+  classCard.appendChild(el(`<h2>Classification Bands</h2><p class="card-sub">Overall score thresholds used to determine the placement-readiness status shown on reports.</p>`));
+  const btable = el(`<table class="list"><thead><tr><th>Score Range</th><th>Status</th></tr></thead><tbody></tbody></table>`);
+  BANDS.forEach(b=>{
+    btable.querySelector("tbody").appendChild(el(`<tr><td>${b.min}–${b.max}</td><td><span class="pill ${bandPillClass(b.band)}">${b.label}</span></td></tr>`));
+  });
+  classCard.appendChild(btable);
+  wrap.appendChild(classCard);
+
+  return wrap;
+}
+
+/* =========================================================================
+   APP INIT
+   ========================================================================= */
+render();
+
+</script>
+</body>
+</html>
